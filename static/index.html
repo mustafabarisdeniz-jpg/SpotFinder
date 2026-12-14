@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>SpotFinder – Kampüs & Belediye Akıllı Çalışma Alanı Platformu</title>
+  <link rel="stylesheet" href="/static/styles.css?v=1.2" />
+</head>
+<body>
+  <!-- Üst Navigasyon -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">SF</div>
+        <div class="brand-text-wrap">
+          <div class="brand-title">SpotFinder</div>
+          <div class="brand-sub">Kampüs & Belediye Doluluk, QR Rezervasyon ve Mikro-Lobi Platformu</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <!-- Giriş yapılmışsa kullanıcı kartı -->
+        <div id="userHeaderStrip" class="user-strip hidden">
+          <div class="user-meta">
+            <span id="headerUserName" class="user-name">-</span>
+            <span id="headerUserDept" class="user-dept">-</span>
+          </div>
+          <span id="headerSpotBadge" class="badge-pill badge-ALTIN_SPOT">🏆 ALTIN SPOT · 100</span>
+        </div>
+
+        <div class="quick-nav-btns">
+          <!-- Hızlı Demo Geçiş Butonları (Sekme bazlı izole çalışır) -->
+          <button class="btn btn-sm btn-ghost" onclick="quickDemoLogin(1)" title="Demo Öğrenci 1 (Ayşe Demir - YBS)">
+            ⚡ Demo 1
+          </button>
+          <button class="btn btn-sm btn-ghost" onclick="quickDemoLogin(2)" title="Demo Öğrenci 2 (Mehmet Kaya - İktisat)">
+            ⚡ Demo 2
+          </button>
+          <a href="/docs" target="_blank" class="btn btn-sm btn-ghost">API</a>
+          <button id="logoutBtn" class="btn btn-sm btn-rose hidden" onclick="logout()">Çıkış</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- GİRİŞ / KAYIT BÖLÜMÜ (Oturum kapalıyken görünür) -->
+    <section id="authSection" class="auth-grid">
+      <div class="card hero-card">
+        <div>
+          <span class="badge-pill badge-ALTIN_SPOT" style="margin-bottom: 12px;">🎓 Dokuz Eylül Üniversitesi & Buca Pilot</span>
+          <h1 class="hero-title">Kütüphanede Boş Masa Aramaya ve Hayalet İşgallere Son.</h1>
+          <p class="section-subtitle" style="font-size: 0.92rem;">
+            Anlık salon doluluğunu ve gelecek 3 saatlik yoğunluk tahminini görün, masanızı ayırtıp QR ile oturun,
+            yoldayken <strong>+10 dk otobüs gecikmesi</strong> hakkınızı kullanın ve aynı dersi çalışan arkadaşlarınızla eşleşin.
+          </p>
+
+          <div class="hero-features">
+            <div class="feature-item">
+              <strong>📷 QR Check-in & +10 dk Gecikme</strong>
+              15 dk içinde QR doğrulama; kampüs otobüsü geciktiğinde tek tıkla +10 dk esneklik.
+            </div>
+            <div class="feature-item">
+              <strong>☕ 45 + 15 dk Akıllı Mola</strong>
+              Eşya bırakıp saatlerce masa kapatma yerine adil, uzatılabilir dijital mola sayacı.
+            </div>
+            <div class="feature-item">
+              <strong>📊 %85 Yoğunluk & Sakin Tesis Önerisi</strong>
+              Tarihsel verilerle yoğunluk %85'i aştığında en yakın sakin etüt merkezine yönlendirme.
+            </div>
+            <div class="feature-item">
+              <strong>🤝 Çalışma Arkadaşı (Mikro-Lobi)</strong>
+              Ortak çalışma masalarında #YBS_Algoritma, #Satranc etiketleriyle grup eşleşmesi.
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-box">
+          <div class="demo-box-title">🚀 Jüri / Sunum İçin Tek Tıkla Hızlı Demo Girişi (Sekme İzole)</div>
+          <div class="demo-buttons">
+            <button class="btn btn-emerald" onclick="quickDemoLogin(1)">
+              ⚡ Ayşe Demir ile Gir (YBS · Altın Spot)
+            </button>
+            <button class="btn btn-sky" onclick="quickDemoLogin(2)">
+              ⚡ Mehmet Kaya ile Gir (İktisat · Gümüş Spot)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button id="tabLoginBtn" class="tab-btn active" onclick="switchAuthTab('login')">Giriş Yap</button>
+          <button id="tabRegisterBtn" class="tab-btn" onclick="switchAuthTab('register')">.edu.tr Kayıt Ol</button>
+        </div>
+
+        <!-- Giriş Formu -->
+        <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off">
+          <div class="form-group">
+            <label for="loginEmail">Kurumsal E-posta (.edu.tr)</label>
+            <input id="loginEmail" type="email" class="input" placeholder="ornek@ogr.deu.edu.tr" required />
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Şifre</label>
+            <input id="loginPassword" type="password" class="input" placeholder="••••••••" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" style="margin-top: 6px;">
+            JWT ile Giriş Yap
+          </button>
+        </form>
+
+        <!-- Kayıt Formu -->
+        <form id="registerForm" class="hidden" onsubmit="handleRegister(event)" autocomplete="off">
+          <div class="form-group">
+            <label for="regFullName">Ad Soyad</label>
+            <input id="regFullName" type="text" class="input" placeholder="Örn: Zeynep Arslan" minlength="2" required />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Üniversite E-postası (Yalnızca .edu.tr)</label>
+            <input id="regEmail" type="email" class="input" placeholder="zeynep.arslan@ogr.deu.edu.tr" required />
+          </div>
+          <div class="form-group">
+            <label for="regDepartment">Fakülte / Bölüm</label>
+            <input id="regDepartment" type="text" class="input" placeholder="Yönetim Bilişim Sistemleri" />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Şifre (En az 6 karakter)</label>
+            <input id="regPassword" type="password" class="input" placeholder="En az 6 karakter" minlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-emerald btn-block" style="margin-top: 6px;">
+            .edu.tr Doğrulamalı Hesap Oluştur
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- SPOTROZET ÖNCELİK SEVİYESİ BARI (Oturum açıkken görünür) -->
+    <section id="prioritySection" class="card priority-bar-card hidden">
+      <div class="priority-badge-col">
+        <div style="font-size: 0.8rem; color: var(--text-secondary);">SpotRozet Öncelik & Güven Seviyeniz</div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px; flex-wrap: wrap;">
+          <span id="bannerBadgePill" class="badge-pill badge-ALTIN_SPOT">🏆 ALTIN_SPOT</span>
+          <strong id="bannerScoreText" style="font-size: 1.05rem;">100 / 100 Puan</strong>
+        </div>
+      </div>
+
+      <div class="score-progress-wrap">
+        <div class="score-labels">
+          <span>Ödül Odaklı Güven Endeksi</span>
+          <span>Check-out Ödülü: +2 Puan</span>
+        </div>
+        <div class="score-track">
+          <div id="bannerScoreFill" class="score-fill" style="width: 100%;"></div>
+        </div>
+      </div>
+
+      <div class="perks-list">
+        <span class="perk-chip">🚌 +10 dk Otobüs Gecikmesi</span>
+        <span class="perk-chip">☕ 45 + 15 dk Akıllı Mola</span>
+        <span class="perk-chip">🤝 Mikro-Lobi Eşleşmesi</span>
+      </div>
+    </section>
+
+    <!-- AKTİF REZERVASYON & KATILIMCI LOBİ OTURUMU KONTROL PANELİ -->
+    <section id="activeReservationSection" class="card active-panel hidden">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🎯 Aktif Çalışma Oturumlarım & Akıllı Kontrol Paneli</div>
+          <div class="section-subtitle">
+            Masa rezervasyonunuzu, QR/mola işlemlerinizi veya katıldığınız çalışma grubu oturumunu buradan yönetin.
+          </div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="refreshAll()">↻ Yenile</button>
+      </div>
+      <div id="activeReservationsContainer" class="active-sessions-stack"></div>
+    </section>
+
+    <!-- TESİS SEÇİMİ & ANLIK DOLULUK KARTLARI -->
+    <section style="margin-bottom: 10px;">
+      <div class="section-header">
+        <div>
+          <div class="section-title">🏛️ Kampüs Kütüphaneleri & Belediye Gençlik Merkezleri</div>
+          <div class="section-subtitle">Masa haritasını ve gelecek 3 saatlik yoğunluk tahminini görmek için bir tesis seçin.</div>
+        </div>
+        <button class="btn btn-sm btn-ghost" onclick="loadFacilities()">↻ Dolulukları Güncelle</button>
+      </div>
+      <div id="facilitiesGrid" class="facilities-grid"></div>
+    </section>
+
+    <!-- ANA ÇALIŞMA ALANI: SOL (TAHMİN + MASA HARİTASI) | SAĞ (MİKRO-LOBİ PANOSU) -->
+    <section class="workspace-grid">
+      <!-- SOL SÜTUN -->
+      <div class="min-w-0">
+        <!-- Yoğunluk Tahmini Kartı -->
+        <div id="forecastCard" class="card forecast-panel">
+          <div class="section-header" style="margin-bottom: 8px;">
+            <div>
+              <div class="section-title">📈 Gelecek 3 Saat Yoğunluk Tahmini</div>
+              <div id="forecastSubTitle" class="section-subtitle">Tarihsel kullanım logları (occupancy_logs) analiz ediliyor...</div>
+            </div>
+            <span id="forecastPeakBadge" class="badge-pill badge-GUMUS_SPOT">-</span>
+          </div>
+          <div id="forecastHoursGrid" class="forecast-hours"></div>
+          <div id="forecastAdvisoryBox"></div>
+        </div>
+
+        <!-- Masa Haritası & Filtreler -->
+        <div class="card">
+          <div class="section-header">
+            <div>
+              <div id="spotsSectionTitle" class="section-title">🪑 Kat & Bölge Masa Haritası</div>
+              <div class="section-subtitle">Boş masalara tıklayarak istediğiniz süre için tek tıkla rezervasyon oluşturabilirsiniz.</div>
+            </div>
+            <div class="duration-picker">
+              <label for="durationSelect">Süre:</label>
+              <select id="durationSelect" class="select select-compact">
+                <option value="1">1 Saat</option>
+                <option value="2" selected>2 Saat</option>
+                <option value="3">3 Saat</option>
+                <option value="4">4 Saat</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Filtre Çubuğu -->
+          <div class="filter-bar">
+            <button class="chip active" data-zone="" onclick="setZoneFilter('')">Tüm Alanlar</button>
+            <button class="chip" data-zone="SILENT" onclick="setZoneFilter('SILENT')">🤫 Sessiz</button>
+            <button class="chip" data-zone="COLLABORATIVE" onclick="setZoneFilter('COLLABORATIVE')">🤝 Ortak Çalışma</button>
+            <button class="chip" data-zone="EVENT_SOCIAL" onclick="setZoneFilter('EVENT_SOCIAL')">♟️ Sosyal / Etkinlik</button>
+            <button id="powerFilterChip" class="chip" onclick="togglePowerFilter()">🔌 Prizli</button>
+            <button id="availableFilterChip" class="chip" onclick="toggleAvailableFilter()">✅ Sadece Boş</button>
+          </div>
+
+          <div id="spotsContainer"></div>
+        </div>
+      </div>
+
+      <!-- SAĞ SÜTUN: ÇALIŞMA ARKADAŞI (MİKRO-LOBİ) PANOSU -->
+      <div class="card min-w-0">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🤝 Çalışma Arkadaşı (Mikro-Lobi)</div>
+            <div class="section-subtitle">Ortak çalışma ve etkinlik masalarında ders/konu bazlı eşleşme ilanları</div>
+          </div>
+          <button id="openCreateLobbyBtn" class="btn btn-sm btn-primary hidden" onclick="openLobbyModal()">
+            + Lobi Aç
+          </button>
+        </div>
+
+        <!-- Etiket Arama -->
+        <div class="lobby-search-row">
+          <input
+            id="lobbySearchInput"
+            type="text"
+            class="input"
+            placeholder="#YBS_Algoritma, #Iktisat, #Satranc ara..."
+            oninput="debouncedLoadLobbies()"
+          />
+          <button class="btn btn-sm btn-ghost" onclick="clearLobbyFilter()">Temizle</button>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom: 10px;">
+          <button class="chip" onclick="quickTagSearch('#YBS_Algoritma')">#YBS_Algoritma</button>
+          <button class="chip" onclick="quickTagSearch('#MakroIktisat')">#MakroIktisat</button>
+          <button class="chip" onclick="quickTagSearch('#Satranc')">#Satranc</button>
+        </div>
+
+        <div id="lobbiesContainer" class="lobby-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MİKRO-LOBİ OLUŞTURMA MODALI -->
+  <div id="lobbyModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="section-header">
+        <div class="section-title">🤝 Yeni Çalışma / Etkinlik Lobisi Aç</div>
+        <button class="btn btn-sm btn-ghost" onclick="closeLobbyModal()">✕</button>
+      </div>
+      <form onsubmit="handleCreateLobby(event)">
+        <div class="form-group">
+          <label for="lobbyReservationSelect">Aktif Rezervasyonunuz (Ortak Çalışma / Sosyal Alan)</label>
+          <select id="lobbyReservationSelect" class="select" required></select>
+        </div>
+        <div class="form-group">
+          <label for="lobbyTopicInput">Ders / Etkinlik Etiketi</label>
+          <input id="lobbyTopicInput" type="text" class="input" placeholder="#YBS_Algoritma" required />
+        </div>
+        <div class="form-group">
+          <label for="lobbyDescInput">Kısa Açıklama</label>
+          <input
+            id="lobbyDescInput"
+            type="text"
+            class="input"
+            placeholder="Örn: Vize/Final çıkmış sorularını birlikte çözüyoruz."
+            maxlength="255"
+          />
+        </div>
+        <div class="form-group">
+          <label for="lobbyMaxParticipants">Toplam Kontenjan (Siz Dahil)</label>
+          <select id="lobbyMaxParticipants" class="select">
+            <option value="2">2 Kişi (1 Çalışma Arkadaşı)</option>
+            <option value="3" selected>3 Kişi (2 Çalışma Arkadaşı)</option>
+            <option value="4">4 Kişi (Proje Grubu)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeLobbyModal()">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Lobiyi Yayınla</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bildirim Kutusu -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js?v=1.2"></script>
+</body>
+</html>

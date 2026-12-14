@@ -1,0 +1,1 @@
+"""SpotFinder Backend Uygulama Paketi."""
